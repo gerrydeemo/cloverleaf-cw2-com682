@@ -114,6 +114,15 @@ class WorkflowAndInfraTests(unittest.TestCase):
             self.assertIn(ch, iups_json)
 
         main_actions = iups["properties"]["definition"]["actions"]["Handle_OPTIONS_Preflight"]["else"]["actions"]
+        self.assertIn(
+            "Parse_Form_Fields",
+            main_actions,
+            "IUPS must coerce multipart ContentData objects to strings via Compose @{triggerFormDataValue(...)} before replace()/concat()",
+        )
+        self.assertEqual(main_actions["Parse_Form_Fields"]["type"], "Compose")
+        self.assertNotIn("replace(triggerFormDataValue(", iups_json)
+        self.assertNotIn("replace(replace(replace(replace(replace(triggerFormDataValue(", iups_json)
+
         doc_body = main_actions["Create_or_update_document_(V3)"]["inputs"]["body"]
         expected_fields = {
             "id",

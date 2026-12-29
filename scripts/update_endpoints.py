@@ -18,20 +18,24 @@ def resolve_callback_url(entry: Any) -> str:
     if "basePath" not in obj and isinstance(obj.get("value"), dict):
         obj = obj["value"]
 
+    base_path = str(obj.get("basePath") or "").rstrip("/")
+    rel_path = str(obj.get("relativePath") or "")
+    if base_path and rel_path:
+        if not rel_path.startswith("/"):
+            rel_path = "/" + rel_path
+        rel_path_encoded = rel_path.replace("{", "%7B").replace("}", "%7D")
+        queries = obj.get("queries") or {}
+        query_str = urlencode(queries)
+        full = f"{base_path}{rel_path_encoded}"
+        return f"{full}?{query_str}" if query_str else full
+
     val = obj.get("value")
     if isinstance(val, str) and val.strip():
         return val.strip()
 
-    base_path = str(obj.get("basePath") or "").rstrip("/")
-    rel_path = str(obj.get("relativePath") or "")
-    if rel_path and not rel_path.startswith("/"):
-        rel_path = "/" + rel_path
-    rel_path_encoded = rel_path.replace("{", "%7B").replace("}", "%7D")
-
     queries = obj.get("queries") or {}
     query_str = urlencode(queries)
-    full = f"{base_path}{rel_path_encoded}"
-    return f"{full}?{query_str}" if query_str else full
+    return f"{base_path}?{query_str}" if query_str else base_path
 
 
 def split_parameterized_url(url: str) -> tuple[str, str]:

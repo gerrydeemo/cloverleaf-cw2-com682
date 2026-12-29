@@ -128,9 +128,26 @@
               },
               "else": {
                 "actions": {
+                  "Parse_Form_Fields": {
+                    "type": "Compose",
+                    "runAfter": {},
+                    "inputs": {
+                      "fileName": "@{if(startsWith(string(triggerFormDataValue('fileName')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('fileName')), '{'), string(triggerFormDataValue('fileName')), '{}'))?['$content'], '')), string(triggerFormDataValue('fileName')))}",
+                      "siteID": "@{if(startsWith(string(triggerFormDataValue('siteID')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('siteID')), '{'), string(triggerFormDataValue('siteID')), '{}'))?['$content'], '')), string(triggerFormDataValue('siteID')))}",
+                      "userID": "@{if(startsWith(string(triggerFormDataValue('userID')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('userID')), '{'), string(triggerFormDataValue('userID')), '{}'))?['$content'], '')), string(triggerFormDataValue('userID')))}",
+                      "userName": "@{if(startsWith(string(triggerFormDataValue('userName')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('userName')), '{'), string(triggerFormDataValue('userName')), '{}'))?['$content'], '')), string(triggerFormDataValue('userName')))}",
+                      "mediaType": "@{if(startsWith(string(triggerFormDataValue('mediaType')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('mediaType')), '{'), string(triggerFormDataValue('mediaType')), '{}'))?['$content'], '')), string(triggerFormDataValue('mediaType')))}",
+                      "notes": "@{if(startsWith(string(triggerFormDataValue('notes')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('notes')), '{'), string(triggerFormDataValue('notes')), '{}'))?['$content'], '')), string(triggerFormDataValue('notes')))}",
+                      "status": "@{if(startsWith(string(triggerFormDataValue('status')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('status')), '{'), string(triggerFormDataValue('status')), '{}'))?['$content'], '')), string(triggerFormDataValue('status')))}"
+                    }
+                  },
                   "Create_blob_(V2)": {
                     "type": "ApiConnection",
-                    "runAfter": {},
+                    "runAfter": {
+                      "Parse_Form_Fields": [
+                        "Succeeded"
+                      ]
+                    },
                     "inputs": {
                       "host": {
                         "connection": {
@@ -145,7 +162,7 @@
                       "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files",
                       "queries": {
                         "folderPath": "/site-media",
-                        "name": "@{concat(string(ticks(utcNow())), '_', replace(replace(replace(replace(replace(triggerFormDataValue('fileName'), ' ', '_'), '#', ''), '(', ''), ')', ''), '?', ''))}",
+                        "name": "@{concat(string(ticks(utcNow())), '_', replace(replace(replace(replace(replace(outputs('Parse_Form_Fields')['fileName'], ' ', '_'), '#', ''), '(', ''), ')', ''), '?', ''))}",
                         "queryParametersSingleEncoded": true
                       }
                     }
@@ -166,17 +183,17 @@
                       "method": "post",
                       "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('CloverleafDB')}/colls/@{encodeURIComponent('SiteMedia')}/docs",
                       "headers": {
-                        "x-ms-documentdb-raw-partitionkey": "@{concat('\"', triggerFormDataValue('siteID'), '\"')}"
+                        "x-ms-documentdb-raw-partitionkey": "@{concat('\"', outputs('Parse_Form_Fields')['siteID'], '\"')}"
                       },
                       "body": {
                         "id": "rec_@{ticks(utcNow())}",
-                        "siteID": "@{triggerFormDataValue('siteID')}",
-                        "userID": "@{triggerFormDataValue('userID')}",
-                        "userName": "@{triggerFormDataValue('userName')}",
-                        "fileName": "@{triggerFormDataValue('fileName')}",
-                        "mediaType": "@{triggerFormDataValue('mediaType')}",
-                        "notes": "@{triggerFormDataValue('notes')}",
-                        "status": "@{triggerFormDataValue('status')}",
+                        "siteID": "@{outputs('Parse_Form_Fields')['siteID']}",
+                        "userID": "@{outputs('Parse_Form_Fields')['userID']}",
+                        "userName": "@{outputs('Parse_Form_Fields')['userName']}",
+                        "fileName": "@{outputs('Parse_Form_Fields')['fileName']}",
+                        "mediaType": "@{outputs('Parse_Form_Fields')['mediaType']}",
+                        "notes": "@{outputs('Parse_Form_Fields')['notes']}",
+                        "status": "@{outputs('Parse_Form_Fields')['status']}",
                         "uploadedAt": "@{utcNow()}",
                         "filePath": "@{body('Create_blob_(V2)')?['Path']}",
                         "blobName": "@{body('Create_blob_(V2)')?['Name']}",

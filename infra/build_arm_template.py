@@ -159,17 +159,39 @@ def _get_all_cosmos_action(run_after: dict[str, list[str]] | None = None) -> dic
     }
 
 
+def _form_str_expr(field_name: str) -> str:
+    raw = f"string(triggerFormDataValue('{field_name}'))"
+    safe_b64 = f"coalesce(json(if(startsWith({raw}, '{{'), {raw}, '{{}}'))?['$content'], '')"
+    return f"@{{if(startsWith({raw}, '{{'), base64ToString({safe_b64}), {raw})}}"
+
+
 def _build_iups_workflow() -> dict[str, Any]:
-    # Sanitize spaces, '#', '(', ')' and '?' from blob storage filename while keeping raw fileName in Cosmos DB
+    # First normalize multipart form fields into guaranteed UTF-8 strings via Compose,
+    # then sanitize spaces, '#', '(', ')' and '?' from blob storage filename while keeping raw fileName in Cosmos DB
     sanitized_name_expr = (
         "@{concat(string(ticks(utcNow())), '_', "
         "replace(replace(replace(replace(replace("
-        "triggerFormDataValue('fileName'), ' ', '_'), '#', ''), '(', ''), ')', ''), '?', ''))}"
+        "outputs('Parse_Form_Fields')['fileName'], ' ', '_'), '#', ''), '(', ''), ')', ''), '?', ''))}"
     )
     main_actions = {
+        "Parse_Form_Fields": {
+            "type": "Compose",
+            "runAfter": {},
+            "inputs": {
+                "fileName": _form_str_expr("fileName"),
+                "siteID": _form_str_expr("siteID"),
+                "userID": _form_str_expr("userID"),
+                "userName": _form_str_expr("userName"),
+                "mediaType": _form_str_expr("mediaType"),
+                "notes": _form_str_expr("notes"),
+                "status": _form_str_expr("status"),
+            },
+        },
         "Create_blob_(V2)": {
             "type": "ApiConnection",
-            "runAfter": {},
+            "runAfter": {
+                "Parse_Form_Fields": ["Succeeded"],
+            },
             "inputs": {
                 "host": {
                     "connection": {
@@ -203,17 +225,17 @@ def _build_iups_workflow() -> dict[str, Any]:
                 "method": "post",
                 "path": _cosmos_docs_path(),
                 "headers": {
-                    "x-ms-documentdb-raw-partitionkey": "@{concat('\"', triggerFormDataValue('siteID'), '\"')}",
+                    "x-ms-documentdb-raw-partitionkey": "@{concat('\"', outputs('Parse_Form_Fields')['siteID'], '\"')}",
                 },
                 "body": {
                     "id": "rec_@{ticks(utcNow())}",
-                    "siteID": "@{triggerFormDataValue('siteID')}",
-                    "userID": "@{triggerFormDataValue('userID')}",
-                    "userName": "@{triggerFormDataValue('userName')}",
-                    "fileName": "@{triggerFormDataValue('fileName')}",
-                    "mediaType": "@{triggerFormDataValue('mediaType')}",
-                    "notes": "@{triggerFormDataValue('notes')}",
-                    "status": "@{triggerFormDataValue('status')}",
+                    "siteID": "@{outputs('Parse_Form_Fields')['siteID']}",
+                    "userID": "@{outputs('Parse_Form_Fields')['userID']}",
+                    "userName": "@{outputs('Parse_Form_Fields')['userName']}",
+                    "fileName": "@{outputs('Parse_Form_Fields')['fileName']}",
+                    "mediaType": "@{outputs('Parse_Form_Fields')['mediaType']}",
+                    "notes": "@{outputs('Parse_Form_Fields')['notes']}",
+                    "status": "@{outputs('Parse_Form_Fields')['status']}",
                     "uploadedAt": "@{utcNow()}",
                     "filePath": "@{body('Create_blob_(V2)')?['Path']}",
                     "blobName": "@{body('Create_blob_(V2)')?['Name']}",

@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Cloverleaf Industries — COM682 CW2 Cloud-Native API Contract",
+    "name": "Cloverleaf Industries \u2014 COM682 CW2 Cloud-Native API Contract",
     "_postman_id": "9f8b76a5-4c3d-4b2e-9a1f-b00994004682",
     "description": "Executable API contract for Cloverleaf Industries Construction Site Media Portal (Gerald Dempsey, B00994004). Covers 5 Consumption Logic App CRUD endpoints, 1 Azure AI Translator Proxy Logic App, and 2 Python Azure Function endpoints.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -57,7 +57,7 @@
       }
     },
     {
-      "name": "3. POST Upload Site Media — IUPS (/api/media)",
+      "name": "3. POST Upload Site Media \u2014 IUPS (/api/media)",
       "event": [
         {
           "listen": "test",
@@ -81,21 +81,53 @@
         "body": {
           "mode": "formdata",
           "formdata": [
-            { "key": "fileName", "value": "belfast_concrete_pour.jpg", "type": "text" },
-            { "key": "siteID", "value": "site-belfast-01", "type": "text" },
-            { "key": "userID", "value": "user-103", "type": "text" },
-            { "key": "userName", "value": "Gerald Dempsey", "type": "text" },
-            { "key": "mediaType", "value": "image/jpeg", "type": "text" },
-            { "key": "status", "value": "Pending Review", "type": "text" },
-            { "key": "notes", "value": "North foundation concrete poured and inspected.", "type": "text" },
-            { "key": "File", "type": "file", "src": "sample-media/belfast_concrete_pour.jpg" }
+            {
+              "key": "fileName",
+              "value": "belfast_concrete_pour.jpg",
+              "type": "text"
+            },
+            {
+              "key": "siteID",
+              "value": "site-belfast-01",
+              "type": "text"
+            },
+            {
+              "key": "userID",
+              "value": "user-103",
+              "type": "text"
+            },
+            {
+              "key": "userName",
+              "value": "Gerald Dempsey",
+              "type": "text"
+            },
+            {
+              "key": "mediaType",
+              "value": "image/jpeg",
+              "type": "text"
+            },
+            {
+              "key": "status",
+              "value": "Pending Review",
+              "type": "text"
+            },
+            {
+              "key": "notes",
+              "value": "North foundation concrete poured and inspected.",
+              "type": "text"
+            },
+            {
+              "key": "File",
+              "type": "file",
+              "src": "sample-media/belfast_concrete_pour.jpg"
+            }
           ]
         },
         "url": "{{iups_url}}"
       }
     },
     {
-      "name": "4. GET All Site Media Records — RAI (/api/media)",
+      "name": "4. GET All Site Media Records \u2014 RAI (/api/media)",
       "event": [
         {
           "listen": "test",
@@ -118,7 +150,7 @@
       }
     },
     {
-      "name": "5. GET Individual Media Record — RIPS (/api/media/{id})",
+      "name": "5. GET Individual Media Record \u2014 RIPS (/api/media/{id})",
       "event": [
         {
           "listen": "test",
@@ -141,7 +173,7 @@
       }
     },
     {
-      "name": "6. PUT Update Media Metadata & Status — UIPS (/api/media/{id})",
+      "name": "6. PUT Update Media Metadata & Status \u2014 UIPS (/api/media/{id})",
       "event": [
         {
           "listen": "test",
@@ -160,7 +192,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -170,7 +205,7 @@
       }
     },
     {
-      "name": "7. POST Translate Foreman Notes — TRANSP (Azure AI Translator Proxy)",
+      "name": "7. POST Translate Foreman Notes \u2014 TRANSP (Azure AI Translator Proxy)",
       "event": [
         {
           "listen": "test",
@@ -189,7 +224,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -199,7 +237,7 @@
       }
     },
     {
-      "name": "8. DELETE Media Record & Blob — DIPS (/api/media/{id})",
+      "name": "8. DELETE Media Record & Blob \u2014 DIPS (/api/media/{id})",
       "event": [
         {
           "listen": "test",
@@ -223,16 +261,49 @@
     }
   ],
   "variable": [
-    { "key": "function_base_url", "value": "https://func-cloverleaf.azurewebsites.net" },
-    { "key": "iups_url", "value": "" },
-    { "key": "rai_url", "value": "" },
-    { "key": "rips_base_url", "value": "" },
-    { "key": "rips_query", "value": "" },
-    { "key": "uips_base_url", "value": "" },
-    { "key": "uips_query", "value": "" },
-    { "key": "dips_base_url", "value": "" },
-    { "key": "dips_query", "value": "" },
-    { "key": "transp_url", "value": "" },
-    { "key": "record_id", "value": "" }
+    {
+      "key": "function_base_url",
+      "value": "https://func-cloverleaf-d706d5c9.azurewebsites.net"
+    },
+    {
+      "key": "iups_url",
+      "value": "https://prod-25.francecentral.logic.azure.com/workflows/2172b6d938904c668ac3a073c77471ba/triggers/When_an_HTTP_request_is_received/paths/invoke/api/media?api-version=2019-05-01&sig=saQqFHO3EUbDFLHPFmBvjUqjMO7v239zWhNG9fSFac8&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0"
+    },
+    {
+      "key": "rai_url",
+      "value": "https://prod-16.francecentral.logic.azure.com/workflows/37d453b7926e464b85a5d8b3a201f899/triggers/When_an_HTTP_request_is_received/paths/invoke/api/media?api-version=2019-05-01&sig=IFExS4_om9PYfa7jbS40WLMAx_7WN3NrehAbCQhh1YM&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0"
+    },
+    {
+      "key": "rips_base_url",
+      "value": "https://prod-01.francecentral.logic.azure.com/workflows/d680a2e3ad684d458eeca075f41cb18f/triggers/When_an_HTTP_request_is_received/paths/invoke/api/media/"
+    },
+    {
+      "key": "rips_query",
+      "value": "?api-version=2019-05-01&sig=8HKG0zbM4zVV9UYyx4AkEehrILbZyOMuZg0RFXJ5NlE&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0"
+    },
+    {
+      "key": "uips_base_url",
+      "value": "https://prod-20.francecentral.logic.azure.com/workflows/76e8985977824012b9e0c11b2a7af005/triggers/When_an_HTTP_request_is_received/paths/invoke/api/media/"
+    },
+    {
+      "key": "uips_query",
+      "value": "?api-version=2019-05-01&sig=aOWwV67oyH9Gzeg0JLciWLq8n9Wt9P33JFEqZOV8Amo&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0"
+    },
+    {
+      "key": "dips_base_url",
+      "value": "https://prod-28.francecentral.logic.azure.com/workflows/13cc2d43a75b47a088876acbede8995e/triggers/When_an_HTTP_request_is_received/paths/invoke/api/media/"
+    },
+    {
+      "key": "dips_query",
+      "value": "?api-version=2019-05-01&sig=TrRdS91odHkvBvUQjXsemJdcpn0_2pHZRjjn3oPUyF0&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0"
+    },
+    {
+      "key": "transp_url",
+      "value": "https://prod-01.francecentral.logic.azure.com/workflows/d92d49daafa74a59b98ff4c2b8481175/triggers/When_an_HTTP_request_is_received/paths/invoke/api/translate?api-version=2019-05-01&sig=lFi0SZeA3e2w8o2ASHBs8KADsFc35YWwUG_OQotQr4U&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0"
+    },
+    {
+      "key": "record_id",
+      "value": ""
+    }
   ]
 }

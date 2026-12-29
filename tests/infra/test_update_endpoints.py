@@ -17,7 +17,7 @@ class UpdateEndpointsTests(unittest.TestCase):
             "https://prod-01.uksouth.logic.azure.com/api/media?sig=abc",
         )
         arm_obj = {
-            "value": None,
+            "value": "https://prod-02.uksouth.logic.azure.com:443/workflows/w1/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2019-05-01&sig=secret_sig_123",
             "basePath": "https://prod-02.uksouth.logic.azure.com/workflows/w1/triggers/When_an_HTTP_request_is_received/paths/invoke",
             "relativePath": "/api/media/{id}",
             "queries": {

@@ -13,6 +13,12 @@ if ! az account show >/dev/null 2>&1; then
   az login >/dev/null
 fi
 
+# Always prefer the "Azure for Students" subscription when multiple university subscriptions exist
+if az account list --query "[?name=='Azure for Students'].id | [0]" -o tsv 2>/dev/null | grep -q .; then
+  STUDENT_SUB="$(az account list --query "[?name=='Azure for Students'].id | [0]" -o tsv)"
+  az account set --subscription "$STUDENT_SUB"
+fi
+
 SUB_ID="$(az account show --query id -o tsv)"
 SUB_NAME="$(az account show --query name -o tsv)"
 echo "Active Subscription: $SUB_NAME ($SUB_ID)"
@@ -81,7 +87,7 @@ for ns in Microsoft.Storage Microsoft.DocumentDB Microsoft.Logic Microsoft.Web M
   fi
 done
 
-echo "=== [2/8] Creating Resource Group & Storage Account ($web + private /site-media + 30d Lifecycle) ==="
+echo "=== [2/8] Creating Resource Group & Storage Account (\$web + private /site-media + 30d Lifecycle) ==="
 az group create --name "$RG_NAME" --location "$LOCATION" -o none
 
 if ! az storage account show --name "$STORAGE_NAME" --resource-group "$RG_NAME" >/dev/null 2>&1; then
@@ -245,8 +251,6 @@ az functionapp config appsettings set \
     "COSMOS_KEY=$COSMOS_KEY" \
     "COSMOS_DATABASE=CloverleafDB" \
     "COSMOS_CONTAINER=SiteMedia" \
-    "SCM_DO_BUILD_DURING_DEPLOYMENT=true" \
-    "ENABLE_ORYX_BUILD=true" \
   -o none
 
 az functionapp cors remove --name "$FUNC_NAME" --resource-group "$RG_NAME" --allowed-origins "*" -o none 2>/dev/null || true
@@ -258,7 +262,10 @@ echo "Publishing Python Function code to $FUNC_NAME..."
   func azure functionapp publish "$FUNC_NAME" --python --build remote
 )
 
-FUNC_HOST="$(az functionapp show --name "$FUNC_NAME" --resource-group "$RG_NAME" --query defaultHostName -o tsv)"
+FUNC_HOST="$(az functionapp show --name "$FUNC_NAME" --resource-group "$RG_NAME" --query "defaultHostName || properties.defaultHostName || hostNames[0]" -o tsv 2>/dev/null || true)"
+if [ -z "$FUNC_HOST" ]; then
+  FUNC_HOST="${FUNC_NAME}.azurewebsites.net"
+fi
 FUNC_BASE_URL="https://${FUNC_HOST}"
 
 echo "=== [7/8] Writing Public Endpoint Configuration ==="
@@ -293,7 +300,7 @@ az storage blob upload-batch \
 echo ""
 echo "================================================================="
 echo "Cloverleaf CW2 Azure Provisioning Complete!"
-echo "  Live Portal ($web) : $STATIC_WEB_URL"
+echo "  Live Portal (\$web) : $STATIC_WEB_URL"
 echo "  Function App       : $FUNC_BASE_URL"
 echo "  Resource Group     : $RG_NAME ($LOCATION)"
 echo "================================================================="
