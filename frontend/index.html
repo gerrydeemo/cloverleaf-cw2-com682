@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloverleaf Industries — Site Media Portal</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Header Navbar -->
+  <nav class="navbar navbar-dark cl-navbar py-3 mb-3 shadow-sm">
+    <div class="container-fluid px-3 px-lg-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bg-success text-white rounded-3 d-flex align-items-center justify-content-center" style="width:42px;height:42px;">
+          <i class="bi bi-building-check fs-4"></i>
+        </div>
+        <div>
+          <h1 class="h5 mb-0 text-white fw-bold">Cloverleaf Industries — Site Media Portal</h1>
+          <small class="text-white-50">Construction Site Progress Sharing &amp; Client Milestone Sign-Off · B00994004</small>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span id="sasStatusBadge" class="cl-brand-badge">
+          <i class="bi bi-shield-lock-fill me-1"></i>Private /site-media · Checking SAS...
+        </span>
+        <span class="cl-brand-badge">
+          <i class="bi bi-clock-history me-1"></i>30-Day Hot → Cool Lifecycle
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-3 px-lg-4 pb-5">
+    <!-- Status Alert Banner -->
+    <div id="statusAlert" class="alert d-none mb-3" role="alert"></div>
+
+    <!-- Advanced Feature 1: Python Azure Function Site Compliance & Tiering Analytics -->
+    <section id="analyticsStrip" class="row g-3 mb-4" aria-label="Site Compliance Analytics">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="bi bi-cloud-arrow-up me-1"></i>Total Site Uploads</div>
+          <div class="kpi-value" id="kpiTotalUploads">—</div>
+          <div class="kpi-sub" id="kpiSiteBreakdown">Serverless Function Analytics</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="bi bi-patch-check me-1"></i>Client Sign-Off Readiness</div>
+          <div class="kpi-value text-success" id="kpiApprovalPct">—</div>
+          <div class="kpi-sub" id="kpiApprovalCounts">Approved vs Pending Review</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="bi bi-collection-play me-1"></i>Multimedia Breakdown</div>
+          <div class="kpi-value" id="kpiMediaMix">—</div>
+          <div class="kpi-sub">Photos · MP4 Videos · PDF Reports</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="bi bi-archive me-1"></i>Hot → Cool Tiering (30d)</div>
+          <div class="kpi-value" id="kpiTierSummary">—</div>
+          <div class="kpi-sub" id="kpiTierSavings">Lifecycle Policy: cool-after-30-days</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main CW1 Two-Column Portal Layout -->
+    <div class="row g-4">
+      <!-- Left Column: Upload Media Form + Quick AI Translator -->
+      <div class="col-12 col-lg-4">
+        <div class="portal-card mb-4">
+          <div class="portal-card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-cloud-upload text-success me-2"></i>Upload Site Media</span>
+            <span class="badge text-bg-light border">POST /api/media</span>
+          </div>
+          <div class="p-3 p-md-4">
+            <form id="uploadForm" novalidate>
+              <div class="mb-3">
+                <label for="fileInput" class="form-label fw-semibold small">Select File (Photo, MP4 Video, or PDF)</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  id="fileInput"
+                  accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf,.jpg,.jpeg,.png,.webp,.mp4,.webm,.pdf"
+                  required
+                />
+                <div class="form-text">Stored privately in <code>/site-media</code> (max 25 MB).</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="fileNameInput" class="form-label fw-semibold small">File Name</label>
+                <input type="text" class="form-control" id="fileNameInput" placeholder="e.g. north_slab_pour.jpg" required />
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-7">
+                  <label for="siteIdInput" class="form-label fw-semibold small">Site ID (Partition Key)</label>
+                  <select class="form-select" id="siteIdInput" required>
+                    <option value="site-belfast-01">site-belfast-01 (Harbour)</option>
+                    <option value="site-belfast-02">site-belfast-02 (City Quays)</option>
+                    <option value="site-derry-01">site-derry-01 (Foyle Bridge)</option>
+                    <option value="site-dublin-01">site-dublin-01 (Docklands)</option>
+                  </select>
+                </div>
+                <div class="col-5">
+                  <label for="statusInput" class="form-label fw-semibold small">Review Status</label>
+                  <select class="form-select" id="statusInput">
+                    <option value="Pending Review">Pending Review</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Action Required">Action Required</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-5">
+                  <label for="userIdInput" class="form-label fw-semibold small">User ID</label>
+                  <input type="text" class="form-control" id="userIdInput" value="user-103" required />
+                </div>
+                <div class="col-7">
+                  <label for="userNameInput" class="form-label fw-semibold small">Foreman / Uploader</label>
+                  <input type="text" class="form-control" id="userNameInput" value="Gerald Dempsey" required />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="notesInput" class="form-label fw-semibold small">Inspection Notes</label>
+                <textarea
+                  class="form-control"
+                  id="notesInput"
+                  rows="3"
+                  placeholder="Describe structural progress, safety checks, or sign-off notes..."
+                ></textarea>
+              </div>
+
+              <button type="submit" id="uploadBtn" class="btn btn-success w-100 fw-semibold">
+                <i class="bi bi-upload me-1"></i>Upload Media to Azure
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Advanced Feature 2: Multilingual Site Note Translator Panel -->
+        <div class="portal-card">
+          <div class="portal-card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-translate text-primary me-2"></i>AI Site Note Translator</span>
+            <span class="badge text-bg-primary-subtle text-primary border">Azure AI Translator F0</span>
+          </div>
+          <div class="p-3 p-md-4">
+            <p class="small text-muted mb-2">
+              Translates foreman notes via a key-hiding Proxy Logic App (<code>la-cloverleaf-transp</code>) for multilingual crews and international clients.
+            </p>
+            <div class="mb-2">
+              <textarea
+                id="quickTranslateInput"
+                class="form-control form-control-sm"
+                rows="2"
+                placeholder="Enter construction note in English..."
+              >North concrete foundation poured and ready for structural client inspection.</textarea>
+            </div>
+            <div class="d-flex gap-2 mb-2">
+              <select id="quickTranslateLang" class="form-select form-select-sm">
+                <option value="pl">Polish (pl)</option>
+                <option value="es">Spanish (es)</option>
+                <option value="fr">French (fr)</option>
+                <option value="ga">Irish (ga)</option>
+                <option value="ro">Romanian (ro)</option>
+                <option value="de">German (de)</option>
+                <option value="ar">Arabic (ar)</option>
+              </select>
+              <button type="button" id="quickTranslateBtn" class="btn btn-sm btn-primary text-nowrap px-3">
+                <i class="bi bi-stars me-1"></i>Translate
+              </button>
+            </div>
+            <div id="quickTranslateResult" class="small"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Uploaded Media Filterable Gallery -->
+      <div class="col-12 col-lg-8">
+        <div class="portal-card">
+          <div class="portal-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <i class="bi bi-images text-success me-2"></i>Uploaded Site Media
+              <span id="galleryCountBadge" class="badge rounded-pill text-bg-secondary ms-1">0</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select id="siteFilter" class="form-select form-select-sm" style="width:auto;" aria-label="Filter by Site ID">
+                <option value="ALL">Site: All Sites</option>
+                <option value="site-belfast-01">site-belfast-01</option>
+                <option value="site-belfast-02">site-belfast-02</option>
+                <option value="site-derry-01">site-derry-01</option>
+                <option value="site-dublin-01">site-dublin-01</option>
+              </select>
+              <select id="typeFilter" class="form-select form-select-sm" style="width:auto;" aria-label="Filter by Media Type">
+                <option value="ALL">Type: All Media</option>
+                <option value="photos">Photos</option>
+                <option value="videos">Videos (MP4)</option>
+                <option value="pdfs">PDF Reports</option>
+              </select>
+              <select id="translateLang" class="form-select form-select-sm" style="width:auto;" aria-label="Card translation language">
+                <option value="pl">Translate → Polish</option>
+                <option value="es">Translate → Spanish</option>
+                <option value="fr">Translate → French</option>
+                <option value="ga">Translate → Irish</option>
+                <option value="ro">Translate → Romanian</option>
+                <option value="de">Translate → German</option>
+                <option value="ar">Translate → Arabic</option>
+              </select>
+              <button type="button" id="refreshBtn" class="btn btn-sm btn-outline-dark fw-semibold">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh List
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 p-md-4">
+            <div id="mediaGallery" class="row g-3">
+              <div class="col-12 text-center text-muted py-5">
+                <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                Loading site media records from Cosmos DB...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- View Individual Record Modal (GET /api/media/{id} — RIPS) -->
+  <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h6 fw-bold" id="viewModalLabel">
+            <i class="bi bi-eye me-2 text-success"></i>Media Record Detail (GET /api/media/{id})
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="viewModalBody"></div>
+        <div class="modal-footer">
+          <a id="viewOpenOriginalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Open Media via Read SAS
+          </a>
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Individual Record Modal (PUT /api/media/{id} — UIPS) -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="editForm">
+          <div class="modal-header">
+            <h2 class="modal-title h6 fw-bold" id="editModalLabel">
+              <i class="bi bi-pencil-square me-2 text-warning"></i>Update Media Metadata (PUT /api/media/{id})
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="editRecordId" />
+            <div class="mb-3">
+              <label for="editFileName" class="form-label small fw-semibold">File Name</label>
+              <input type="text" id="editFileName" class="form-control" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-7">
+                <label for="editSiteId" class="form-label small fw-semibold">Site ID (Partition Key)</label>
+                <select id="editSiteId" class="form-select" required>
+                  <option value="site-belfast-01">site-belfast-01</option>
+                  <option value="site-belfast-02">site-belfast-02</option>
+                  <option value="site-derry-01">site-derry-01</option>
+                  <option value="site-dublin-01">site-dublin-01</option>
+                </select>
+              </div>
+              <div class="col-5">
+                <label for="editStatus" class="form-label small fw-semibold">Review Status</label>
+                <select id="editStatus" class="form-select">
+                  <option value="Pending Review">Pending Review</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Action Required">Action Required</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label for="editNotes" class="form-label small fw-semibold">Inspection Notes</label>
+              <textarea id="editNotes" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" id="saveEditBtn" class="btn btn-sm btn-success fw-semibold">
+              <i class="bi bi-check2-circle me-1"></i>Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
