@@ -1,0 +1,63 @@
+# Cloverleaf Industries — COM682 CW2 CI/CD Pipeline (GitHub -> Azure DevOps -> Azure Blob $web)
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  AZURE_STORAGE_ACCOUNT: ''
+  AZURE_STORAGE_SAS_TOKEN: ''
+
+steps:
+  - task: NodeTool@0
+    displayName: 'Use Node.js 22.x for ES Module Tests'
+    inputs:
+      versionSpec: '22.x'
+
+  - script: |
+      set -euo pipefail
+      node --version
+      node --test tests/frontend/api.test.mjs
+    displayName: 'Run Frontend Unit & Wireframe Contract Tests'
+
+  - script: |
+      set -euo pipefail
+      python3 -m venv .ci-venv
+      .ci-venv/bin/pip install --quiet --upgrade pip
+      .ci-venv/bin/pip install --quiet -r functions/requirements.txt
+      .ci-venv/bin/python -m unittest discover -s tests -v
+    displayName: 'Run Python Azure Functions, Logic Apps ARM & CI Contract Tests'
+
+  - task: ArchiveFiles@2
+    displayName: 'Archive Cloverleaf Static Web Portal (frontend/)'
+    inputs:
+      rootFolderOrFile: '$(Build.SourcesDirectory)/frontend'
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/cloverleaf-web-$(Build.BuildId).zip'
+      replaceExistingArchive: true
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish Build Artifact (cloverleaf-web-drop)'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'cloverleaf-web-drop'
+      publishLocation: 'Container'
+
+  - script: |
+      set -euo pipefail
+      echo "Deploying frontend/ to Azure Blob Storage static website (\$web) on $(AZURE_STORAGE_ACCOUNT)..."
+      az storage blob upload-batch \
+        --account-name "$AZURE_STORAGE_ACCOUNT" \
+        --sas-token "$AZURE_STORAGE_SAS_TOKEN" \
+        --destination '$web' \
+        --source "$(Build.SourcesDirectory)/frontend" \
+        --overwrite true
+    displayName: 'Continuous Deployment to Azure Blob Static Website ($web)'
+    condition: and(succeeded(), ne(variables['AZURE_STORAGE_ACCOUNT'], ''), ne(variables['AZURE_STORAGE_SAS_TOKEN'], ''))
+    env:
+      AZURE_STORAGE_ACCOUNT: $(AZURE_STORAGE_ACCOUNT)
+      AZURE_STORAGE_SAS_TOKEN: $(AZURE_STORAGE_SAS_TOKEN)

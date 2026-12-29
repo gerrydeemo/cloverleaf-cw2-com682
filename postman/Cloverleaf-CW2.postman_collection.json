@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "Cloverleaf Industries — COM682 CW2 Cloud-Native API Contract",
+    "_postman_id": "9f8b76a5-4c3d-4b2e-9a1f-b00994004682",
+    "description": "Executable API contract for Cloverleaf Industries Construction Site Media Portal (Gerald Dempsey, B00994004). Covers 5 Consumption Logic App CRUD endpoints, 1 Azure AI Translator Proxy Logic App, and 2 Python Azure Function endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET Private Blob Read SAS Token (Azure Function)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK with read-only SAS token and CORS header', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('*');",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.sasToken).to.include('sp=r');",
+              "  pm.expect(body.containerUrl).to.include('/site-media');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{function_base_url}}/api/sas-token"
+      }
+    },
+    {
+      "name": "2. GET Site Compliance & Tiering Analytics (Azure Function)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK with live site compliance and 30-day tiering metrics', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.have.property('totalUploads');",
+              "  pm.expect(body).to.have.property('clientSignOffReadinessPct');",
+              "  pm.expect(body.lifecycleTieringSummary.coolAfterDays).to.eql(30);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{function_base_url}}/api/site-analytics"
+      }
+    },
+    {
+      "name": "3. POST Upload Site Media — IUPS (/api/media)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201 Created and stores record id for downstream CRUD steps', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const doc = pm.response.json();",
+              "  pm.expect(doc).to.have.property('id');",
+              "  pm.expect(doc).to.have.property('filePath');",
+              "  pm.collectionVariables.set('record_id', doc.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "fileName", "value": "belfast_concrete_pour.jpg", "type": "text" },
+            { "key": "siteID", "value": "site-belfast-01", "type": "text" },
+            { "key": "userID", "value": "user-103", "type": "text" },
+            { "key": "userName", "value": "Gerald Dempsey", "type": "text" },
+            { "key": "mediaType", "value": "image/jpeg", "type": "text" },
+            { "key": "status", "value": "Pending Review", "type": "text" },
+            { "key": "notes", "value": "North foundation concrete poured and inspected.", "type": "text" },
+            { "key": "File", "type": "file", "src": "sample-media/belfast_concrete_pour.jpg" }
+          ]
+        },
+        "url": "{{iups_url}}"
+      }
+    },
+    {
+      "name": "4. GET All Site Media Records — RAI (/api/media)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK JSON array of Cosmos DB media documents', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const list = pm.response.json();",
+              "  pm.expect(list).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{rai_url}}"
+      }
+    },
+    {
+      "name": "5. GET Individual Media Record — RIPS (/api/media/{id})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK matching requested record_id', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const doc = pm.response.json();",
+              "  pm.expect(doc.id).to.eql(pm.collectionVariables.get('record_id'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{rips_base_url}}{{record_id}}{{rips_query}}"
+      }
+    },
+    {
+      "name": "6. PUT Update Media Metadata & Status — UIPS (/api/media/{id})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK with updated status and notes', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const doc = pm.response.json();",
+              "  pm.expect(doc.status).to.eql('Approved');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fileName\": \"belfast_concrete_pour.jpg\",\n  \"siteID\": \"site-belfast-01\",\n  \"status\": \"Approved\",\n  \"notes\": \"Approved for client payment milestone sign-off.\"\n}"
+        },
+        "url": "{{uips_base_url}}{{record_id}}{{uips_query}}"
+      }
+    },
+    {
+      "name": "7. POST Translate Foreman Notes — TRANSP (Azure AI Translator Proxy)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK with translated text array from Azure AI Translator', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const data = pm.response.json();",
+              "  pm.expect(data[0].translations[0].text).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"North foundation concrete poured and approved for client sign-off.\",\n  \"to\": \"pl\"\n}"
+        },
+        "url": "{{transp_url}}"
+      }
+    },
+    {
+      "name": "8. DELETE Media Record & Blob — DIPS (/api/media/{id})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK confirming blob and Cosmos DB document deletion', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const res = pm.response.json();",
+              "  pm.expect(res.deleted).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{dips_base_url}}{{record_id}}{{dips_query}}"
+      }
+    }
+  ],
+  "variable": [
+    { "key": "function_base_url", "value": "https://func-cloverleaf.azurewebsites.net" },
+    { "key": "iups_url", "value": "" },
+    { "key": "rai_url", "value": "" },
+    { "key": "rips_base_url", "value": "" },
+    { "key": "rips_query", "value": "" },
+    { "key": "uips_base_url", "value": "" },
+    { "key": "uips_query", "value": "" },
+    { "key": "dips_base_url", "value": "" },
+    { "key": "dips_query", "value": "" },
+    { "key": "transp_url", "value": "" },
+    { "key": "record_id", "value": "" }
+  ]
+}
