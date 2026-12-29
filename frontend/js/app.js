@@ -311,6 +311,8 @@ async function handleViewRecord(id) {
   const modalEl = document.getElementById("viewModal");
   const bodyEl = document.getElementById("viewModalBody");
   const openBtn = document.getElementById("viewOpenOriginalBtn");
+  openBtn.classList.add("d-none");
+  openBtn.href = "#";
   bodyEl.innerHTML = `<div class="text-center py-4"><div class="spinner-border text-success"></div><div class="small mt-2">Calling GET /api/media/${escapeHtml(id)} (RIPS)...</div></div>`;
   bootstrap.Modal.getOrCreateInstance(modalEl).show();
 
@@ -324,7 +326,7 @@ async function handleViewRecord(id) {
       openBtn.classList.add("d-none");
     }
     bodyEl.innerHTML = `
-      <div class="mb-3 rounded overflow-hidden" style="max-height:320px;background:#0f172a;display:flex;justify-content:center;">
+      <div class="mb-3 rounded overflow-hidden position-relative" style="max-height:320px;background:#0f172a;display:flex;justify-content:center;">
         ${renderPreviewHtml(rec)}
       </div>
       <div class="row g-2 small mb-3">

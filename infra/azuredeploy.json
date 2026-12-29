@@ -132,13 +132,13 @@
                     "type": "Compose",
                     "runAfter": {},
                     "inputs": {
-                      "fileName": "@{if(startsWith(string(triggerFormDataValue('fileName')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('fileName')), '{'), string(triggerFormDataValue('fileName')), '{}'))?['$content'], '')), string(triggerFormDataValue('fileName')))}",
-                      "siteID": "@{if(startsWith(string(triggerFormDataValue('siteID')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('siteID')), '{'), string(triggerFormDataValue('siteID')), '{}'))?['$content'], '')), string(triggerFormDataValue('siteID')))}",
-                      "userID": "@{if(startsWith(string(triggerFormDataValue('userID')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('userID')), '{'), string(triggerFormDataValue('userID')), '{}'))?['$content'], '')), string(triggerFormDataValue('userID')))}",
-                      "userName": "@{if(startsWith(string(triggerFormDataValue('userName')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('userName')), '{'), string(triggerFormDataValue('userName')), '{}'))?['$content'], '')), string(triggerFormDataValue('userName')))}",
-                      "mediaType": "@{if(startsWith(string(triggerFormDataValue('mediaType')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('mediaType')), '{'), string(triggerFormDataValue('mediaType')), '{}'))?['$content'], '')), string(triggerFormDataValue('mediaType')))}",
-                      "notes": "@{if(startsWith(string(triggerFormDataValue('notes')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('notes')), '{'), string(triggerFormDataValue('notes')), '{}'))?['$content'], '')), string(triggerFormDataValue('notes')))}",
-                      "status": "@{if(startsWith(string(triggerFormDataValue('status')), '{'), base64ToString(coalesce(json(if(startsWith(string(triggerFormDataValue('status')), '{'), string(triggerFormDataValue('status')), '{}'))?['$content'], '')), string(triggerFormDataValue('status')))}"
+                      "fileName": "@{if(and(startsWith(string(coalesce(triggerFormDataValue('fileName'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('fileName'), '')), '}'), contains(string(coalesce(triggerFormDataValue('fileName'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('fileName'), '')), '\"$content-type\"')), base64ToString(coalesce(json(if(and(startsWith(string(coalesce(triggerFormDataValue('fileName'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('fileName'), '')), '}'), contains(string(coalesce(triggerFormDataValue('fileName'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('fileName'), '')), '\"$content-type\"')), string(coalesce(triggerFormDataValue('fileName'), '')), '{}'))?['$content'], '')), string(coalesce(triggerFormDataValue('fileName'), '')))}",
+                      "siteID": "@{if(and(startsWith(string(coalesce(triggerFormDataValue('siteID'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('siteID'), '')), '}'), contains(string(coalesce(triggerFormDataValue('siteID'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('siteID'), '')), '\"$content-type\"')), base64ToString(coalesce(json(if(and(startsWith(string(coalesce(triggerFormDataValue('siteID'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('siteID'), '')), '}'), contains(string(coalesce(triggerFormDataValue('siteID'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('siteID'), '')), '\"$content-type\"')), string(coalesce(triggerFormDataValue('siteID'), '')), '{}'))?['$content'], '')), string(coalesce(triggerFormDataValue('siteID'), '')))}",
+                      "userID": "@{if(and(startsWith(string(coalesce(triggerFormDataValue('userID'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('userID'), '')), '}'), contains(string(coalesce(triggerFormDataValue('userID'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('userID'), '')), '\"$content-type\"')), base64ToString(coalesce(json(if(and(startsWith(string(coalesce(triggerFormDataValue('userID'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('userID'), '')), '}'), contains(string(coalesce(triggerFormDataValue('userID'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('userID'), '')), '\"$content-type\"')), string(coalesce(triggerFormDataValue('userID'), '')), '{}'))?['$content'], '')), string(coalesce(triggerFormDataValue('userID'), '')))}",
+                      "userName": "@{if(and(startsWith(string(coalesce(triggerFormDataValue('userName'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('userName'), '')), '}'), contains(string(coalesce(triggerFormDataValue('userName'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('userName'), '')), '\"$content-type\"')), base64ToString(coalesce(json(if(and(startsWith(string(coalesce(triggerFormDataValue('userName'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('userName'), '')), '}'), contains(string(coalesce(triggerFormDataValue('userName'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('userName'), '')), '\"$content-type\"')), string(coalesce(triggerFormDataValue('userName'), '')), '{}'))?['$content'], '')), string(coalesce(triggerFormDataValue('userName'), '')))}",
+                      "mediaType": "@{if(and(startsWith(string(coalesce(triggerFormDataValue('mediaType'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('mediaType'), '')), '}'), contains(string(coalesce(triggerFormDataValue('mediaType'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('mediaType'), '')), '\"$content-type\"')), base64ToString(coalesce(json(if(and(startsWith(string(coalesce(triggerFormDataValue('mediaType'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('mediaType'), '')), '}'), contains(string(coalesce(triggerFormDataValue('mediaType'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('mediaType'), '')), '\"$content-type\"')), string(coalesce(triggerFormDataValue('mediaType'), '')), '{}'))?['$content'], '')), string(coalesce(triggerFormDataValue('mediaType'), '')))}",
+                      "notes": "@{if(and(startsWith(string(coalesce(triggerFormDataValue('notes'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('notes'), '')), '}'), contains(string(coalesce(triggerFormDataValue('notes'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('notes'), '')), '\"$content-type\"')), base64ToString(coalesce(json(if(and(startsWith(string(coalesce(triggerFormDataValue('notes'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('notes'), '')), '}'), contains(string(coalesce(triggerFormDataValue('notes'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('notes'), '')), '\"$content-type\"')), string(coalesce(triggerFormDataValue('notes'), '')), '{}'))?['$content'], '')), string(coalesce(triggerFormDataValue('notes'), '')))}",
+                      "status": "@{if(and(startsWith(string(coalesce(triggerFormDataValue('status'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('status'), '')), '}'), contains(string(coalesce(triggerFormDataValue('status'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('status'), '')), '\"$content-type\"')), base64ToString(coalesce(json(if(and(startsWith(string(coalesce(triggerFormDataValue('status'), '')), '{'), endsWith(string(coalesce(triggerFormDataValue('status'), '')), '}'), contains(string(coalesce(triggerFormDataValue('status'), '')), '\"$content\"'), contains(string(coalesce(triggerFormDataValue('status'), '')), '\"$content-type\"')), string(coalesce(triggerFormDataValue('status'), '')), '{}'))?['$content'], '')), string(coalesce(triggerFormDataValue('status'), '')))}"
                     }
                   },
                   "Create_blob_(V2)": {
@@ -915,47 +915,103 @@
                             "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files/@{encodeURIComponent(encodeURIComponent(coalesce(first(body('Filter_by_id'))?['fileLocator'], first(body('Filter_by_id'))?['filePath'])))}"
                           }
                         },
-                        "Delete_cosmos_document": {
-                          "type": "ApiConnection",
+                        "Check_Blob_Delete_Status": {
+                          "type": "If",
                           "runAfter": {
                             "Delete_blob_(V2)": [
                               "Succeeded",
                               "Failed"
                             ]
                           },
-                          "inputs": {
-                            "host": {
-                              "connection": {
-                                "name": "@parameters('$connections')['documentdb']['connectionId']"
+                          "expression": {
+                            "or": [
+                              {
+                                "equals": [
+                                  "@outputs('Delete_blob_(V2)')?['statusCode']",
+                                  200
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@outputs('Delete_blob_(V2)')?['statusCode']",
+                                  202
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@outputs('Delete_blob_(V2)')?['statusCode']",
+                                  204
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@outputs('Delete_blob_(V2)')?['statusCode']",
+                                  404
+                                ]
                               }
-                            },
-                            "method": "delete",
-                            "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('CloverleafDB')}/colls/@{encodeURIComponent('SiteMedia')}/docs/@{encodeURIComponent(first(body('Filter_by_id'))?['id'])}",
-                            "headers": {
-                              "x-ms-documentdb-raw-partitionkey": "@{concat('\"', first(body('Filter_by_id'))?['siteID'], '\"')}"
-                            }
-                          }
-                        },
-                        "Response_Deleted": {
-                          "type": "Response",
-                          "kind": "Http",
-                          "runAfter": {
-                            "Delete_cosmos_document": [
-                              "Succeeded"
                             ]
                           },
-                          "inputs": {
-                            "statusCode": 200,
-                            "headers": {
-                              "Access-Control-Allow-Origin": "*",
-                              "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-                              "Access-Control-Allow-Headers": "Content-Type, Authorization",
-                              "Content-Type": "application/json"
+                          "actions": {
+                            "Delete_cosmos_document": {
+                              "type": "ApiConnection",
+                              "runAfter": {},
+                              "inputs": {
+                                "host": {
+                                  "connection": {
+                                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+                                  }
+                                },
+                                "method": "delete",
+                                "path": "/v2/cosmosdb/@{encodeURIComponent('AccountNameFromSettings')}/dbs/@{encodeURIComponent('CloverleafDB')}/colls/@{encodeURIComponent('SiteMedia')}/docs/@{encodeURIComponent(first(body('Filter_by_id'))?['id'])}",
+                                "headers": {
+                                  "x-ms-documentdb-raw-partitionkey": "@{concat('\"', first(body('Filter_by_id'))?['siteID'], '\"')}"
+                                }
+                              }
                             },
-                            "body": {
-                              "deleted": true,
-                              "id": "@{first(body('Filter_by_id'))?['id']}",
-                              "siteID": "@{first(body('Filter_by_id'))?['siteID']}"
+                            "Response_Deleted": {
+                              "type": "Response",
+                              "kind": "Http",
+                              "runAfter": {
+                                "Delete_cosmos_document": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "statusCode": 200,
+                                "headers": {
+                                  "Access-Control-Allow-Origin": "*",
+                                  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+                                  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+                                  "Content-Type": "application/json"
+                                },
+                                "body": {
+                                  "deleted": true,
+                                  "id": "@{first(body('Filter_by_id'))?['id']}",
+                                  "siteID": "@{first(body('Filter_by_id'))?['siteID']}"
+                                }
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Response_Blob_Delete_Failed": {
+                                "type": "Response",
+                                "kind": "Http",
+                                "runAfter": {},
+                                "inputs": {
+                                  "statusCode": 502,
+                                  "headers": {
+                                    "Access-Control-Allow-Origin": "*",
+                                    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+                                    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+                                    "Content-Type": "application/json"
+                                  },
+                                  "body": {
+                                    "error": "Failed to delete blob from /site-media",
+                                    "blobStatus": "@{outputs('Delete_blob_(V2)')?['statusCode']}"
+                                  }
+                                }
+                              }
                             }
                           }
                         }
@@ -1059,6 +1115,13 @@
                   "Call_Translator_endpoint": {
                     "type": "Http",
                     "runAfter": {},
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs"
+                        ]
+                      }
+                    },
                     "inputs": {
                       "method": "POST",
                       "uri": "https://api.cognitive.microsofttranslator.com/translate",

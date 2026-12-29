@@ -49,7 +49,11 @@ steps:
 
   - script: |
       set -euo pipefail
-      echo "Deploying frontend/ to Azure Blob Storage static website (\$web) on $(AZURE_STORAGE_ACCOUNT)..."
+      if [ -z "${AZURE_STORAGE_ACCOUNT:-}" ] || [ -z "${AZURE_STORAGE_SAS_TOKEN:-}" ]; then
+        echo "Skipping \$web deployment (AZURE_STORAGE_ACCOUNT / AZURE_STORAGE_SAS_TOKEN not set)."
+        exit 0
+      fi
+      echo "Deploying frontend/ to Azure Blob Storage static website (\$web) on $AZURE_STORAGE_ACCOUNT..."
       az storage blob upload-batch \
         --account-name "$AZURE_STORAGE_ACCOUNT" \
         --sas-token "$AZURE_STORAGE_SAS_TOKEN" \
@@ -57,7 +61,7 @@ steps:
         --source "$(Build.SourcesDirectory)/frontend" \
         --overwrite true
     displayName: 'Continuous Deployment to Azure Blob Static Website ($web)'
-    condition: and(succeeded(), ne(variables['AZURE_STORAGE_ACCOUNT'], ''), ne(variables['AZURE_STORAGE_SAS_TOKEN'], ''))
+    condition: succeeded()
     env:
       AZURE_STORAGE_ACCOUNT: $(AZURE_STORAGE_ACCOUNT)
       AZURE_STORAGE_SAS_TOKEN: $(AZURE_STORAGE_SAS_TOKEN)

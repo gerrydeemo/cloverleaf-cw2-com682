@@ -160,9 +160,13 @@ def _get_all_cosmos_action(run_after: dict[str, list[str]] | None = None) -> dic
 
 
 def _form_str_expr(field_name: str) -> str:
-    raw = f"string(triggerFormDataValue('{field_name}'))"
-    safe_b64 = f"coalesce(json(if(startsWith({raw}, '{{'), {raw}, '{{}}'))?['$content'], '')"
-    return f"@{{if(startsWith({raw}, '{{'), base64ToString({safe_b64}), {raw})}}"
+    raw = f"string(coalesce(triggerFormDataValue('{field_name}'), ''))"
+    is_cd = (
+        f"and(startsWith({raw}, '{{'), endsWith({raw}, '}}'), "
+        f"contains({raw}, '\"$content\"'), contains({raw}, '\"$content-type\"'))"
+    )
+    safe_b64 = f"coalesce(json(if({is_cd}, {raw}, '{{}}'))?['$content'], '')"
+    return f"@{{if({is_cd}, base64ToString({safe_b64}), {raw})}}"
 
 
 def _build_iups_workflow() -> dict[str, Any]:
@@ -453,31 +457,56 @@ def _build_dips_workflow() -> dict[str, Any]:
                             ),
                         },
                     },
-                    "Delete_cosmos_document": {
-                        "type": "ApiConnection",
+                    "Check_Blob_Delete_Status": {
+                        "type": "If",
                         "runAfter": {"Delete_blob_(V2)": ["Succeeded", "Failed"]},
-                        "inputs": {
-                            "host": {
-                                "connection": {
-                                    "name": "@parameters('$connections')['documentdb']['connectionId']"
-                                }
+                        "expression": {
+                            "or": [
+                                {"equals": ["@outputs('Delete_blob_(V2)')?['statusCode']", 200]},
+                                {"equals": ["@outputs('Delete_blob_(V2)')?['statusCode']", 202]},
+                                {"equals": ["@outputs('Delete_blob_(V2)')?['statusCode']", 204]},
+                                {"equals": ["@outputs('Delete_blob_(V2)')?['statusCode']", 404]},
+                            ]
+                        },
+                        "actions": {
+                            "Delete_cosmos_document": {
+                                "type": "ApiConnection",
+                                "runAfter": {},
+                                "inputs": {
+                                    "host": {
+                                        "connection": {
+                                            "name": "@parameters('$connections')['documentdb']['connectionId']"
+                                        }
+                                    },
+                                    "method": "delete",
+                                    "path": f"{_cosmos_docs_path()}/@{{encodeURIComponent(first(body('Filter_by_id'))?['id'])}}",
+                                    "headers": {
+                                        "x-ms-documentdb-raw-partitionkey": "@{concat('\"', first(body('Filter_by_id'))?['siteID'], '\"')}",
+                                    },
+                                },
                             },
-                            "method": "delete",
-                            "path": f"{_cosmos_docs_path()}/@{{encodeURIComponent(first(body('Filter_by_id'))?['id'])}}",
-                            "headers": {
-                                "x-ms-documentdb-raw-partitionkey": "@{concat('\"', first(body('Filter_by_id'))?['siteID'], '\"')}",
-                            },
+                            "Response_Deleted": _response_action(
+                                status_code=200,
+                                body={
+                                    "deleted": True,
+                                    "id": "@{first(body('Filter_by_id'))?['id']}",
+                                    "siteID": "@{first(body('Filter_by_id'))?['siteID']}",
+                                },
+                                run_after={"Delete_cosmos_document": ["Succeeded"]},
+                            ),
+                        },
+                        "else": {
+                            "actions": {
+                                "Response_Blob_Delete_Failed": _response_action(
+                                    status_code=502,
+                                    body={
+                                        "error": "Failed to delete blob from /site-media",
+                                        "blobStatus": "@{outputs('Delete_blob_(V2)')?['statusCode']}",
+                                    },
+                                )
+                            }
                         },
                     },
-                    "Response_Deleted": _response_action(
-                        status_code=200,
-                        body={
-                            "deleted": True,
-                            "id": "@{first(body('Filter_by_id'))?['id']}",
-                            "siteID": "@{first(body('Filter_by_id'))?['siteID']}",
-                        },
-                        run_after={"Delete_cosmos_document": ["Succeeded"]},
-                    ),
                 }
             },
         },
@@ -497,6 +526,11 @@ def _build_transp_workflow() -> dict[str, Any]:
         "Call_Translator_endpoint": {
             "type": "Http",
             "runAfter": {},
+            "runtimeConfiguration": {
+                "secureData": {
+                    "properties": ["inputs"]
+                }
+            },
             "inputs": {
                 "method": "POST",
                 "uri": "https://api.cognitive.microsofttranslator.com/translate",

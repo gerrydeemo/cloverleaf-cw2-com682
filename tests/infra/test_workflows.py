@@ -186,3 +186,55 @@ class WorkflowAndInfraTests(unittest.TestCase):
 
             total_bytes = len(jpg_bytes) + len(mp4_bytes) + len(pdf_bytes)
             self.assertLess(total_bytes, 5 * 1024 * 1024)
+
+    def test_iups_form_str_guards_brace_prefixed_plain_notes(self):
+        from infra.build_arm_template import build_arm_template
+
+        tpl = build_arm_template()
+        iups = next(r for r in tpl["resources"] if r["name"] == "la-cloverleaf-iups")
+        main_actions = iups["properties"]["definition"]["actions"]["Handle_OPTIONS_Preflight"]["else"]["actions"]
+        notes_expr = main_actions["Parse_Form_Fields"]["inputs"]["notes"]
+        self.assertIn('"$content"', notes_expr)
+        self.assertIn('"$content-type"', notes_expr)
+
+    def test_transp_enables_secure_data_inputs_in_run_history(self):
+        from infra.build_arm_template import build_arm_template
+
+        tpl = build_arm_template()
+        transp = next(r for r in tpl["resources"] if r["name"] == "la-cloverleaf-transp")
+        main_actions = transp["properties"]["definition"]["actions"]["Handle_OPTIONS_Preflight"]["else"]["actions"]
+        http_act = main_actions["Call_Translator_endpoint"]
+        self.assertEqual(
+            http_act.get("runtimeConfiguration", {}).get("secureData", {}).get("properties"),
+            ["inputs"],
+        )
+
+    def test_dips_only_deletes_cosmos_doc_when_blob_delete_succeeds_or_404s(self):
+        from infra.build_arm_template import build_arm_template
+
+        tpl = build_arm_template()
+        dips = next(r for r in tpl["resources"] if r["name"] == "la-cloverleaf-dips")
+        dips_str = json.dumps(dips["properties"]["definition"])
+        self.assertIn("Check_Blob_Delete_Status", dips_str)
+        self.assertIn("404", dips_str)
+        self.assertIn("Response_Blob_Delete_Failed", dips_str)
+
+    def test_sample_mp4_mvhd_and_avc1_boxes_conform_to_iso_14496_12(self):
+        import importlib.util
+        import struct
+
+        script_path = REPO_ROOT / "sample-media" / "generate_samples.py"
+        spec = importlib.util.spec_from_file_location("generate_samples", script_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        mp4_bytes = mod._build_valid_mp4()
+        # Locate 'mvhd' and 'avc1' boxes and assert exact ISO 14496-12 byte lengths
+        mvhd_idx = mp4_bytes.index(b"mvhd")
+        mvhd_size = struct.unpack(">I", mp4_bytes[mvhd_idx - 4 : mvhd_idx])[0]
+        self.assertEqual(mvhd_size, 108, f"ISO 14496-12 v0 mvhd box must be 108 bytes, got {mvhd_size}")
+
+        avc1_idx = mp4_bytes.rindex(b"avc1")
+        avcc_idx = mp4_bytes.rindex(b"avcC")
+        # avc1 header (8) + VisualSampleEntry fixed fields (78) = 86 bytes before avcC size field (avcc_idx - 4)
+        self.assertEqual((avcc_idx - 4) - (avc1_idx - 4), 86, "avc1 VisualSampleEntry header before avcC must be 86 bytes")

@@ -158,7 +158,7 @@ def _build_valid_mp4() -> bytes:
         b"mvhd",
         0,
         0,
-        struct.pack(">IIIIIIH", 0, 0, timescale, duration, 0x00010000, 0x0100 << 16, 0)
+        struct.pack(">IIIIIHH", 0, 0, timescale, duration, 0x00010000, 0x0100, 0)
         + b"\x00" * 8
         + identity_matrix
         + b"\x00" * 24
@@ -197,7 +197,7 @@ def _build_valid_mp4() -> bytes:
         b"\x00" * 6
         + struct.pack(">H", 1)
         + b"\x00" * 16
-        + struct.pack(">HHIIHI", 16, 16, 0x00480000, 0x00480000, 0, 1)
+        + struct.pack(">HHIIIH", 16, 16, 0x00480000, 0x00480000, 0, 1)
         + b"\x00" * 32
         + struct.pack(">Hh", 0x0018, -1)
         + avcc,

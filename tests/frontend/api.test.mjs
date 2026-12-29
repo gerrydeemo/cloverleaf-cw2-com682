@@ -237,3 +237,13 @@ test("frontend index.html contains CW1 Slide 4 wireframe elements and config.js 
     assert.ok(!cfg.includes(forbidden), `Secret token ${forbidden} leaked in config.js`);
   }
 });
+
+test("app.js resets viewOpenOriginalBtn before fetch and wraps modal preview in position-relative", () => {
+  const appJs = fs.readFileSync(path.join(REPO_ROOT, "frontend/js/app.js"), "utf8");
+  const fnStart = appJs.indexOf("async function handleViewRecord");
+  const fnSlice = appJs.slice(fnStart, fnStart + 1400);
+  const resetIdx = fnSlice.indexOf('openBtn.classList.add("d-none")');
+  const fetchIdx = fnSlice.indexOf("await api.getMedia(id)");
+  assert.ok(resetIdx > 0 && resetIdx < fetchIdx, "openBtn must be hidden and reset before awaiting api.getMedia(id)");
+  assert.ok(fnSlice.includes("position-relative"), "viewModal preview wrapper must include position-relative for media-type-pill");
+});

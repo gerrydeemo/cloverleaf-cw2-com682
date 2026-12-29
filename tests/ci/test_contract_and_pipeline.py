@@ -24,6 +24,13 @@ class ContractAndPipelineTests(unittest.TestCase):
         for secret_marker in ("AccountKey=", "Ocp-Apim-Subscription-Key: ", "sig="):
             self.assertNotIn(secret_marker, content)
 
+    def test_azure_pipelines_checks_secret_sas_inside_bash_not_yaml_condition(self):
+        yml_path = REPO_ROOT / "azure-pipelines.yml"
+        content = yml_path.read_text(encoding="utf-8")
+        self.assertNotIn("ne(variables['AZURE_STORAGE_SAS_TOKEN'], '')", content)
+        self.assertIn("condition: succeeded()", content)
+        self.assertIn('if [ -z "${AZURE_STORAGE_ACCOUNT:-}" ] || [ -z "${AZURE_STORAGE_SAS_TOKEN:-}" ]', content)
+
     def test_postman_collection_v21_covers_all_eight_endpoints_with_assertions_and_variables(self):
         col_path = REPO_ROOT / "postman" / "Cloverleaf-CW2.postman_collection.json"
         self.assertTrue(col_path.exists(), "Postman collection must exist")
